@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Animated Heart Letter</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at center, #2b0b1f, #070707 70%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+    }
+
+    .container {
+      position: relative;
+      width: 320px;
+      height: 320px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    svg {
+      width: 280px;
+      height: 260px;
+      overflow: visible;
+      filter: drop-shadow(0 0 20px #ff2f75);
+    }
+
+    .heart-path {
+      fill: transparent;
+      stroke: #ff2f75;
+      stroke-width: 5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 1000;
+      stroke-dashoffset: 1000;
+
+      animation:
+        drawHeart 3s ease forwards,
+        fillHeart 1s ease forwards 3s,
+        pulse 1.4s ease-in-out infinite 4s;
+    }
+
+    @keyframes drawHeart {
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    @keyframes fillHeart {
+      from {
+        fill: transparent;
+      }
+
+      to {
+        fill: rgba(255, 47, 117, 0.35);
+      }
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.07);
+      }
+    }
+
+    .text {
+      position: absolute;
+      bottom: 15px;
+      color: white;
+      font-size: 24px;
+      letter-spacing: 2px;
+      opacity: 0;
+      animation: showText 1s ease forwards 3.4s;
+      pointer-events: none;
+    }
+
+    @keyframes showText {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .small-heart {
+      position: absolute;
+      color: #ff5c9b;
+      font-size: 18px;
+      pointer-events: none;
+      animation: floatHeart 4s linear forwards;
+    }
+
+    @keyframes floatHeart {
+      0% {
+        opacity: 1;
+        transform: translateY(0) scale(0.5) rotate(0deg);
+      }
+
+      100% {
+        opacity: 0;
+        transform: translateY(-220px) scale(1.8) rotate(360deg);
+      }
+    }
+
+    .letter-box {
+      position: fixed;
+      width: 340px;
+      min-height: 220px;
+      background: #fff;
+      border-radius: 20px;
+      padding: 25px;
+      text-align: center;
+      box-shadow: 0 0 40px rgba(255, 47, 117, 0.8);
+      transform: scale(0);
+      opacity: 0;
+      transition: 0.4s ease;
+      z-index: 100;
+    }
+
+    .letter-box.active {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    .letter-box h2 {
+      color: #ff2f75;
+      margin-bottom: 15px;
+      font-size: 26px;
+    }
+
+    .letter-box p {
+      color: #333;
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    .close-btn {
+      margin-top: 20px;
+      padding: 10px 22px;
+      border: none;
+      border-radius: 25px;
+      background: #ff2f75;
+      color: white;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    .close-btn:hover {
+      background: #e91e63;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.3s ease;
+      z-index: 90;
+    }
+
+    .overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .click-info {
+      position: fixed;
+      top: 30px;
+      color: white;
+      font-size: 18px;
+      opacity: 0;
+      animation: showText 1s ease forwards 4s;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="click-info">Click the heart ❤️</div>
+
+  <div class="container" id="heartContainer">
+    <svg viewBox="0 0 512 512">
+      <path
+        class="heart-path"
+        d="M256 464
+           C256 464 48 344 48 176
+           C48 88 152 56 256 160
+           C360 56 464 88 464 176
+           C464 344 256 464 256 464Z"
+      />
+    </svg>
+
+    <div class="text">LOVE</div>
+  </div>
+
+  <div class="overlay" id="overlay"></div>
+
+  <div class="letter-box" id="letterBox">
+    <h2>My Letter ❤️</h2>
+    <p>
+      You are very special to me.  
+      Every moment with you feels beautiful,  
+      and this heart is only for you.
+    </p>
+
+    <button class="close-btn" id="closeBtn">Close</button>
+  </div>
+
+  <script>
+    const container = document.getElementById("heartContainer");
+    const letterBox = document.getElementById("letterBox");
+    const overlay = document.getElementById("overlay");
+    const closeBtn = document.getElementById("closeBtn");
+
+    function createSmallHeart() {
+      const heart = document.createElement("div");
+      heart.classList.add("small-heart");
+      heart.innerHTML = "❤️";
+
+      const x = Math.random() * 280;
+      const y = Math.random() * 220 + 60;
+
+      heart.style.left = x + "px";
+      heart.style.top = y + "px";
+      heart.style.fontSize = Math.random() * 20 + 14 + "px";
+
+      container.appendChild(heart);
+
+      setTimeout(() => {
+        heart.remove();
+      }, 4000);
+    }
+
+    setInterval(createSmallHeart, 350);
+
+    container.addEventListener("click", () => {
+      letterBox.classList.add("active");
+      overlay.classList.add("active");
+
+      for (let i = 0; i < 15; i++) {
+        setTimeout(createSmallHeart, i * 100);
+      }
+    });
+
+    closeBtn.addEventListener("click", () => {
+      letterBox.classList.remove("active");
+      overlay.classList.remove("active");
+    });
+
+    overlay.addEventListener("click", () => {
+      letterBox.classList.remove("active");
+      overlay.classList.remove("active");
+    });
+  </script>
+
+</body>
+</html>
